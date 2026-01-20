@@ -1,18 +1,16 @@
-# Ecliptic Event - Document Processing System
+﻿# Document-Processing-System
 
-> 📄 **Go Orchestrator + Rust Worker** - A distributed document processing system with semantic layout analysis and structured extraction.
-
-## 📋 Overview
-
-Ecliptic Event is a multi-service document processing system featuring a Go orchestration layer and a Rust worker for heavy PDF/DOCX processing with layout analysis.
+> **DocuStream** - End-to-end intelligent document processing pipeline (Go Orchestrator + Rust Workers).
 
 ---
+
+**DocuStream** is a distributed document processing system featuring a Go orchestration layer and a Rust worker for heavy PDF/DOCX processing with layout analysis.
 
 ## 🛠️ Architecture
 
 ```
 ┌─────────────────┐     ┌─────────────────┐
-│  Go Orchestrator│────▶│   Rust Worker   │
+│ Go Orchestrator │────>│   Rust Worker   │
 │                 │     │                 │
 │  • Job Queue    │     │  • PDF Parsing  │
 │  • API Gateway  │     │  • Layout       │
@@ -21,17 +19,15 @@ Ecliptic Event is a multi-service document processing system featuring a Go orch
 ```
 
 ### Components
-| Service | Language | Purpose |
-|---------|----------|---------|
-| `go-orchestrator/` | Go | Job management & API |
-| `rust-worker/` | Rust | Document processing |
-
----
+| Service            | Language | Purpose              |
+|--------------------|----------|----------------------|
+| `go-orchestrator/` | Go       | Job management & API |
+| `rust-worker/`     | Rust     | Document processing  |
 
 ## 📁 Project Structure
 
 ```
-ecliptic-event/
+Document-Processing-System/
 ├── go-orchestrator/    # Go API & job manager
 │   ├── main.go
 │   └── handlers/
@@ -42,8 +38,6 @@ ecliptic-event/
 │           └── layout.rs   # Layout analysis
 └── docker-compose.yml
 ```
-
----
 
 ## 🚀 Getting Started
 
@@ -58,8 +52,6 @@ cd go-orchestrator && go run .
 # Rust Worker
 cd rust-worker && cargo run --release
 ```
-
----
 
 ## 📄 License
 MIT
