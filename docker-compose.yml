@@ -1,0 +1,92 @@
+version: '3.8'
+
+services:
+  # Go API Orchestrator
+  api:
+    build:
+      context: ./go-orchestrator
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      - PORT=8080
+      - REDIS_URL=redis://redis:6379
+      - MINIO_ENDPOINT=minio:9000
+      - MINIO_ACCESS_KEY=minioadmin
+      - MINIO_SECRET_KEY=minioadmin
+      - INPUT_BUCKET=docustream-input
+      - OUTPUT_BUCKET=docustream-output
+      - MAX_FILE_SIZE=1G
+    depends_on:
+      - redis
+      - minio
+    networks:
+      - docustream
+
+  # Rust Worker Pool
+  worker:
+    build:
+      context: ./rust-worker
+      dockerfile: Dockerfile
+    environment:
+      - REDIS_URL=redis://redis:6379
+      - MINIO_ENDPOINT=http://minio:9000
+      - MINIO_ACCESS_KEY=minioadmin
+      - MINIO_SECRET_KEY=minioadmin
+      - INPUT_BUCKET=docustream-input
+      - OUTPUT_BUCKET=docustream-output
+      - WORKER_COUNT=4
+      - MAX_FILE_SIZE=1073741824
+      - MAX_PAGES=10000
+      - RUST_LOG=info
+    depends_on:
+      - redis
+      - minio
+    deploy:
+      replicas: 2
+    networks:
+      - docustream
+
+  # Redis Queue
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    command: redis-server --appendonly yes
+    networks:
+      - docustream
+
+  # MinIO Object Storage
+  minio:
+    image: minio/minio:latest
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      - MINIO_ROOT_USER=minioadmin
+      - MINIO_ROOT_PASSWORD=minioadmin
+    volumes:
+      - minio-data:/data
+    command: server /data --console-address ":9001"
+    networks:
+      - docustream
+
+  # Prometheus Metrics
+  prometheus:
+    image: prom/prometheus:latest
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    networks:
+      - docustream
+
+volumes:
+  redis-data:
+  minio-data:
+
+networks:
+  docustream:
+    driver: bridge
